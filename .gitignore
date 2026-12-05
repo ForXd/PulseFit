@@ -1,0 +1,7 @@
+*.p12
+*.jks
+*.keystore
+.env*
+.pulsefit-signing/
+password
+dist/*.idsig

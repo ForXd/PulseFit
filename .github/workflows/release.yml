@@ -1,0 +1,36 @@
+name: Publish signed Android release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Verify signed build
+        run: |
+          if [ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+          fi
+          scripts/verify-release.sh "$TAG"
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" --pattern PulseFit.apk --dir "$RUNNER_TEMP"
+            cmp dist/PulseFit.apk "$RUNNER_TEMP/PulseFit.apk"
+          else
+            gh release create "$TAG" dist/PulseFit.apk --verify-tag --title "脉练 ${TAG#v}" --generate-notes
+          fi
