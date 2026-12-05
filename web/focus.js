@@ -70,7 +70,11 @@ function beginPrepared() {
   if(modal==='prepare')startSession(preparingDay);
 }
 function cue(step) {
-  if(step.m!==undefined) return thumb(step.m,'focus-photo');
+  if(step.m!==undefined) {
+    const cues=[['向后坐髋','踩稳站起'],['屈肘下降','伸臂推起'],['收臀抬髋','缓慢落下'],['稳定躯干','自然呼吸']];
+    const [first,second]=cues[step.m];
+    return thumb(step.m,'focus-photo')+'<div class="motion-guide" aria-label="动作提示：'+first+'，'+second+'"><span>'+first+'</span><i>→</i><span>'+second+'</span></div>';
+  }
   return '<div class="pace '+(step.rest?'recover':'')+'" aria-hidden="true"><i></i><i></i><i></i></div>';
 }
 function focusSession() {
