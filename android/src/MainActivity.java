@@ -119,7 +119,7 @@ public final class MainActivity extends Activity {
                 if (local(uri) && path != null && path.matches("/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+[.][a-zA-Z0-9]+")) {
                     try {
                         String mime = mimeType(path);
-                        return new WebResourceResponse(mime, (mime.startsWith("image/") || mime.startsWith("video/")) ? null : "UTF-8",
+                        return new WebResourceResponse(mime, (mime.startsWith("image/") || mime.startsWith("video/") || mime.startsWith("audio/")) ? null : "UTF-8",
                                 getAssets().open(path.substring(1)));
                     } catch (IOException missing) { }
                 }
@@ -138,6 +138,7 @@ public final class MainActivity extends Activity {
         if (path.endsWith(".html")) return "text/html";
         if (path.endsWith(".js")) return "application/javascript";
         if (path.endsWith(".css")) return "text/css";
+        if (path.endsWith(".mp3")) return "audio/mpeg";
         if (path.endsWith(".mp4")) return "video/mp4";
         if (path.endsWith(".webp")) return "image/webp";
         if (path.endsWith(".png")) return "image/png";

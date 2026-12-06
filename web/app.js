@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION="1.3.0";
+const APP_VERSION="1.4.0";
 const $=id=>document.getElementById(id);
 const paths={
  pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
@@ -89,14 +89,14 @@ function render(){
  observeOutcome();
 }
 function show(type,title,body){
- detachPlayer(); clearInterval(interval); clearInterval(preparationTimer);
+ stopVoice();detachPlayer(); clearInterval(interval); clearInterval(preparationTimer);
  const training=['prepare','session','discard'].includes(type);
  if(dialog.classList.contains('focus-screen')&&!training)immersive(false);
  dialog.classList.toggle('focus-screen',training);dialog.dataset.view=type;
  modal=type;$('dialogbody').innerHTML='<div class="modalhead"><h2>'+title+'</h2>'+btn('close',icon('close'),'close','aria-label="关闭"')+'</div>'+body;
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
 }
-function closeDialog(){detachPlayer();clearInterval(preparationTimer);if(dialog.classList.contains('focus-screen')){immersive(false);dialog.classList.remove('focus-screen')}if(modal==='session'&&session)pauseSession();dialog.close();modal='';clearInterval(interval);render()}
+function closeDialog(){stopVoice();detachPlayer();clearInterval(preparationTimer);if(dialog.classList.contains('focus-screen')){immersive(false);dialog.classList.remove('focus-screen')}if(modal==='session'&&session)pauseSession();dialog.close();modal='';clearInterval(interval);render()}
 dialog.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});
 function detail(m,w) {
  const x=moves[m];
@@ -161,7 +161,7 @@ function checkpoint(){
  save('session',{...session,since:null,elapsed:Math.min(elapsed(),session.stages[session.step].seconds)});
 }
 function elapsed(){return session.elapsed+(session.since===null?0:Math.max(0,(Date.now()-session.since)/1000))}
-function pauseSession(){if(session&&session.since!==null){session.elapsed=Math.min(elapsed(),session.stages[session.step].seconds);session.since=null;checkpoint()}}
+function pauseSession(){stopVoice();if(session&&session.since!==null){session.elapsed=Math.min(elapsed(),session.stages[session.step].seconds);session.since=null;checkpoint()}}
 function startSession(day){
  if(!session){session={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),day,stages:stepsFor(day),step:0,elapsed:0,total:0,since:Date.now()};checkpoint()}
  focusSession()
@@ -184,7 +184,8 @@ function nextStep(automatic=false){
  playCue(true);
  let l={id:session.id,day:session.day,date:iso(new Date()),seconds:Math.round(session.total)};
  if(!logs.some(item=>item.id===l.id)){logs.push(l);save('logs',logs)}
- session=null;save('session',null);clearInterval(interval);render();show('done','训练完成', '<div class="note">'+titles[workout(l.day)]+' · 用时 '+clock(l.seconds)+'</div><p class="modaltext">本次训练已记录。下个恢复日可以轻松散步，让身体充分休息。</p><div class="actions">'+btn('history','查看训练记录')+'</div>')
+ session=null;save('session',null);clearInterval(interval);render();show('done','训练完成', '<div class="note">'+titles[workout(l.day)]+' · 用时 '+clock(l.seconds)+'</div><p class="modaltext">本次训练已记录。下个恢复日可以轻松散步，让身体充分休息。</p><div class="actions">'+btn('history','查看训练记录')+'</div>');
+ if(!paused)say(['done']);
 }
 function navigate(dest){if(dialog.open)closeDialog();page=dest;history.replaceState(null,'','#'+page);render();window.scrollTo(0,0)}
 document.addEventListener('click',event=>{
@@ -202,6 +203,8 @@ document.addEventListener('click',event=>{
  case 'theme':themeMode=button.dataset.mode;save('theme',themeMode);applyTheme();preferences();break;
  case 'evidence':evidence();break;
  case 'updates':closeDialog();window.PulseDevice?.updates();break;
+ case 'voice':toggleVoice();break;
+ case 'sample':unlockSound();say(['next','squat','squat_tip']);break;
  case 'sound':toggleSound();break;
  case 'pause':if(session.since===null){session.since=Date.now();checkpoint()}else pauseSession();updateSessionControls();syncPlayer(true);tick();break;
  case 'next':nextStep();break;case 'discard':pauseSession();show('discard','放弃本次训练？','<p class="modaltext">本次未完成的进度会被清除。</p><div class="actions">'+btn('keep','保留并返回')+btn('clear','确认放弃','btn secondary')+'</div>');break;

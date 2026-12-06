@@ -1,5 +1,5 @@
-const cacheName = 'pulsefit-static-4';
-const paths = ['./','./index.html','./app.js','./focus.js','./motion.js','./style.css',
+const cacheName = 'pulsefit-static-5';
+const paths = ['./','./index.html','./app.js','./focus.js','./motion.js','./coach.js','./voice-clips.js','./assets/coach-zh.mp3','./style.css',
   './focus.css','./manifest.webmanifest','./assets/hero.webp','./assets/icon-192.png','./assets/icon-512.png'];
 for (const move of ['squat','push','bridge','plank','march','calf','pronew','heeldig']) {
   paths.push('./assets/motion/'+move+'.mp4','./assets/motion/'+move+'.webp');

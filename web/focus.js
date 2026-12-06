@@ -11,7 +11,7 @@ function applyTheme() {
 function preferences() {
   const choices = Object.entries(modeNames).map(([mode,label]) =>
     btn('theme',label,'chip '+(themeMode===mode?'chosen':''),'data-mode="'+mode+'" aria-pressed="'+(themeMode===mode)+'"')).join('');
-  show('preferences','外观与版本','<h3>显示模式</h3><div class="tabs preference-tabs">'+choices+'</div><p class="intro">脉练 '+APP_VERSION+'</p>'+
+  show('preferences','外观与版本','<h3>显示模式</h3><div class="tabs preference-tabs">'+choices+'</div><h3>训练语音</h3><div class="tabs preference-tabs">'+voiceButton('chip')+(voiceEnabled?btn('sample','试听动作提示','chip'):'')+'</div><p class="intro">休息剩 15 秒时播报下一组动作和要领。</p><p class="intro">脉练 '+APP_VERSION+'</p>'+
     (window.PulseDevice?'<div class="actions">'+btn('updates','检查版本更新','btn secondary')+'</div>':''));
 }
 systemTheme.addEventListener('change',applyTheme);
@@ -71,9 +71,10 @@ function evidence(){
 
 let soundEnabled=read('trainingSound',true), soundContext;
 function unlockSound(){
- if(!soundEnabled || !window.AudioContext)return;
+ if((!soundEnabled && !voiceEnabled) || !window.AudioContext)return;
  try{
   soundContext??=new AudioContext();
+  if(voiceEnabled)loadVoice()?.catch(()=>{});
   if(soundContext.state==='suspended')soundContext.resume().catch(()=>{});
  }catch{}
 }
@@ -137,7 +138,7 @@ function focusSession() {
     '<p class="stage-hint">'+step.hint+'</p><div class="focus-controls"><small>'+(next?'接下来 · '+next.name:'放松结束后自动保存训练')+'</small>'+
     '<div class="actions">'+btn('pause','暂停','btn')+
     btn('next','跳过本段','btn secondary')+'</div>'+
-    '<div class="utility-row">'+btn('leave','稍后继续','textbtn')+btn('sound','提示音','textbtn')+btn('discard','放弃训练','textbtn')+'</div></div>');
+    '<div class="utility-row">'+btn('leave','稍后继续','textbtn')+voiceButton('textbtn')+btn('sound','提示音','textbtn')+btn('discard','放弃训练','textbtn')+'</div></div>');
   if(!step.rest) attachPlayer(name,move,true,step.speed??(move===3?.8:1));
   previousRemaining=null; updateSessionControls(); interval=setInterval(tick,100); tick();
 }
@@ -146,6 +147,9 @@ function updateSessionControls(){
   dialog.classList.toggle('clock-paused',paused);
   const control=dialog.querySelector('[data-action="pause"]');
   const sound=dialog.querySelector('[data-action="sound"]');
+  const voice=dialog.querySelector('[data-action="voice"]');
+  voice.textContent=voiceEnabled?'中文语音开':'中文语音关';
+  voice.setAttribute('aria-pressed',String(voiceEnabled));
   sound.textContent=soundEnabled?'提示音开':'提示音关';
   sound.setAttribute('aria-pressed',String(soundEnabled));
   control.innerHTML=icon(paused?'play':'pause')+(paused?'继续':'暂停');
@@ -158,6 +162,7 @@ function tick(){
  if(!paused && left===0){nextStep(true);return}
  const display=clock(left);
  if($('timer').textContent!==display)$('timer').textContent=display;
+ if(!paused)guideWorkout(left);
  if(left!==previousRemaining){
   if(!paused && left<=3 && left>0)playCue(false);
   if(left%5===0 && !paused)checkpoint();
@@ -168,6 +173,7 @@ function tick(){
  $('timeFill').style.transform='scaleX('+Math.max(0,1-time/activeStep.seconds)+')';
 }
 function suspendTraining(){
+ stopVoice();
  if(modal==='prepare'){closeDialog();return}
  if(!session || modal!=='session')return;
  pauseSession();updateSessionControls();tick();syncPlayer(true);
