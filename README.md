@@ -1,6 +1,10 @@
 # 脉练 PulseFit
 
-一款支持离线使用的 Android 徒手训练 App。四周计划包含动作示意、全屏训练、组间计时、训练记录与深浅色模式。小布问屏卡供用户手动唤起系统助手时使用。
+一款支持离线使用的 Android 徒手训练 App。点一次开始即可跟随热身、动作、休息和放松的倒计时完成全程，结束后自动保存本机训练记录。可随时暂停、跳过当前段、关闭提示音或选择深浅色外观。
+
+四周计划面向健康成人入门者，每周安排三个不连续的训练日。六个主要动作覆盖蹲起、推力、伸髋、躯干稳定、提踵和肩胛控制，每次安排五个。具体时长为脉练编排，第 1–3 周渐进，第 4 周巩固。App 的「训练计划 → 查看计划依据」附有指南与动作说明。[ACSM 阻力训练指南](https://acsm.org/resistance-training-guidelines-update-2026/) · [NHS 居家力量练习](https://www.nhs.uk/live-well/exercise/strength-exercises/) · [ACE 肩胛稳定练习](https://www.acefitness.org/resources/everyone/exercise-library/249/prone-scapular-shoulder-stabilization-series-i-y-t-w-o-formation/)
+
+小布问屏卡供用户手动唤起 ColorOS 系统助手时使用。
 
 从本仓库的 **Releases** 下载稳定版本中的 **PulseFit.apk**。从 1.0.0 升级时先手动覆盖安装。1.1.0 起，App 启动时检查最新的稳定 Release（成功检查间隔六小时），也可以在「外观与版本」手动检查。确认下载后，App 校验包名、版本、签名，再交给 Android 安装。请使用原签名覆盖安装以保留训练记录。
 

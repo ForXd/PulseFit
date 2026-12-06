@@ -32,10 +32,21 @@ public final class MainActivity extends Activity {
         if (training) flags |= View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
         getWindow().getDecorView().setSystemUiVisibility(flags);
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController bars = getWindow().getInsetsController();
+            if (bars != null) {
+                if (training) {
+                    bars.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    bars.hide(android.view.WindowInsets.Type.systemBars());
+                } else {
+                    bars.show(android.view.WindowInsets.Type.systemBars());
+                }
+            }
+        }
         root.setKeepScreenOn(training);
-        root.setBackgroundColor(light ? 0xfff1f4ed : 0xff0c0f0e);
-        getWindow().setNavigationBarColor(light ? 0xfff1f4ed : 0xff111512);
-        getWindow().setStatusBarColor(light ? 0xfff1f4ed : 0xff0c0f0e);
+        root.setBackgroundColor(light ? 0xfff6f5f2 : 0xff151619);
+        getWindow().setNavigationBarColor(light ? 0xfff6f5f2 : 0xff151619);
+        getWindow().setStatusBarColor(light ? 0xfff6f5f2 : 0xff151619);
     }
 
     private final class Device {
@@ -54,6 +65,11 @@ public final class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onPause() {
+        if (web != null) web.evaluateJavascript("window.suspendTraining?.()", null);
+        super.onPause();
+    }
+
     @Override protected void onResume() {
         super.onResume();
         if (updater != null) updater.resume();
@@ -70,14 +86,15 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xff0c0f0e);
+        root.setBackgroundColor(0xff151619);
         root.setFitsSystemWindows(true);
         web = new WebView(this);
-        web.setBackgroundColor(0xff0c0f0e);
+        web.setBackgroundColor(0xff151619);
         root.addView(web);
         setContentView(root);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -89,7 +106,7 @@ public final class MainActivity extends Activity {
                 Uri uri = request.getUrl();
                 if (local(uri)) return false;
                 if (request.isForMainFrame() && "https".equals(uri.getScheme())
-                        && "www.oppo.com".equals(uri.getHost())) {
+                        && java.util.Arrays.asList("www.oppo.com", "acsm.org", "www.nhs.uk", "www.acefitness.org").contains(uri.getHost())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
                     catch (ActivityNotFoundException ignored) { }
                 }
@@ -102,7 +119,7 @@ public final class MainActivity extends Activity {
                 if (local(uri) && path != null && path.matches("/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+[.][a-zA-Z0-9]+")) {
                     try {
                         String mime = mimeType(path);
-                        return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8",
+                        return new WebResourceResponse(mime, (mime.startsWith("image/") || mime.startsWith("video/")) ? null : "UTF-8",
                                 getAssets().open(path.substring(1)));
                     } catch (IOException missing) { }
                 }
@@ -121,6 +138,7 @@ public final class MainActivity extends Activity {
         if (path.endsWith(".html")) return "text/html";
         if (path.endsWith(".js")) return "application/javascript";
         if (path.endsWith(".css")) return "text/css";
+        if (path.endsWith(".mp4")) return "video/mp4";
         if (path.endsWith(".webp")) return "image/webp";
         if (path.endsWith(".png")) return "image/png";
         return "application/manifest+json";
